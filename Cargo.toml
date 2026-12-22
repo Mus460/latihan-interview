@@ -1,0 +1,19 @@
+[package]
+name = "latihan-interview"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.105"
+axum = { version = "0.8.9", features = ["ws"] }
+cpal = "0.18"
+futures-util = "0.3.34"
+reqwest = { version = "0.13.5", default-features = false, features = ["native-tls", "json", "stream"] }
+serde_json = "1.0.157"
+tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "sync", "time", "net"] }
+whisper-rs = "0.16"
+
+# Salinan 0.15.0 dengan perbaikan untuk MinGW di build.rs (nama libggml*.a, "/utf-8" hanya untuk MSVC)
+# dan bindings.rs tanpa pemeriksaan ukuran 3 struktur stdio glibc.
+[patch.crates-io]
+whisper-rs-sys = { path = "vendor/whisper-rs-sys" }

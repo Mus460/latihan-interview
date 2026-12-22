@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Latihan Interview</title>
+<style>
+:root{--latar:#f3f5f1;--panel:#fff;--teks:#18221d;--redup:#55635b;--garis:#cbd3cc;--tepi:#78867d;--utama:#17603f;--rekam:#b3261e;--rekam-muda:#fbeae8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--latar);color:var(--teks);font:1rem/1.5 "Segoe UI",sans-serif}
+h1,h2,.saklar b{font-family:Bahnschrift,"Segoe UI",sans-serif;font-weight:600;margin:0}
+h1{font-size:1.25rem}h2{font-size:1rem}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:16px 24px;border-bottom:1px solid var(--garis)}
+header span{color:var(--redup);font-size:.875rem;margin-right:auto}
+main{display:grid;grid-template-columns:minmax(300px,2fr) 3fr;gap:24px;padding:24px;max-width:1280px;margin:auto}
+section{min-width:0}
+button,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1px solid var(--tepi);border-radius:6px;background:var(--panel);cursor:pointer}
+button:hover{border-color:var(--teks)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--utama);outline-offset:2px}
+.utama{background:var(--utama);border-color:var(--utama);color:#fff}
+.saklar{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 16px;width:100%;text-align:left;padding:16px;margin-bottom:8px;border-width:2px}
+.saklar b{font-size:1.125rem}
+.saklar small{color:var(--redup);font-size:.875rem;grid-column:1;overflow-wrap:anywhere}
+.saklar i{grid-row:1/3;grid-column:2;width:56px;height:32px;border-radius:99px;background:var(--tepi);position:relative}
+.saklar i::after{content:"";position:absolute;inset:4px auto 4px 4px;width:24px;border-radius:50%;background:#fff;transition:transform .15s}
+.saklar[aria-checked=true]{border-color:var(--rekam);background:var(--rekam-muda)}
+.saklar[aria-checked=true] i{background:var(--rekam)}
+.saklar[aria-checked=true] i::after{transform:translateX(24px)}
+.saklar meter{grid-column:1/3;width:100%;height:8px;margin-top:8px}
+.saklar[aria-checked=false] meter{visibility:hidden}
+.baris{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+.kepala{display:flex;justify-content:space-between;align-items:center;margin:24px 0 8px}
+.log{max-height:42vh;overflow:auto;border-top:1px solid var(--garis)}
+.log p{margin:0;padding:8px 0;border-bottom:1px solid var(--garis);overflow-wrap:anywhere}
+.log b{display:block;font-size:.875rem;color:var(--redup)}
+.kosong{color:var(--redup)}
+article{background:var(--panel);border:1px solid var(--garis);border-radius:8px;padding:16px;margin-top:16px}
+article h2{color:var(--redup);font-weight:400}
+article div{white-space:pre-wrap;font-size:1.125rem;margin-top:8px;max-width:65ch;overflow-wrap:anywhere}
+article:first-child{border:2px solid var(--utama)}
+#galat{margin:0;padding:12px 24px;background:var(--rekam-muda);color:#7d1610}
+#galat:empty{display:none}
+textarea{width:100%;min-height:140px;padding:8px;border:1px solid var(--tepi);border-radius:4px;background:var(--panel)}
+summary{cursor:pointer;min-height:32px}
+select{min-height:44px;border:1px solid var(--tepi);border-radius:4px;background:var(--panel);padding:0 8px}
+@media(max-width:760px){main{grid-template-columns:1fr;padding:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<header><h1>Latihan Interview</h1><span id="status" role="status">Menyambung…</span>
+<label>Bahasa <select id="bahasa"><option value="id">Indonesia</option><option value="en">Inggris</option><option value="auto">Campuran</option></select></label></header>
+<p id="galat" role="alert"></p>
+<main>
+<section>
+<button class="saklar" role="switch" aria-checked="false" data-s="speaker"><b>Suara speaker</b><small>Mati. Tekan untuk mendengarkan lawan bicara (S)</small><i></i><meter max="1" value="0" aria-label="Level suara speaker"></meter></button>
+<button class="saklar" role="switch" aria-checked="false" data-s="mic"><b>Mikrofonmu</b><small>Mati. Tekan untuk merekam jawabanmu (M)</small><i></i><meter max="1" value="0" aria-label="Level mikrofon"></meter></button>
+<details id="cv"><summary>CV dan lowongan</summary>
+<label for="profil">Tempel isi CV dan deskripsi lowongan. Disimpan di laptop ini dan dikirim ke AI saat menyusun jawaban.</label>
+<textarea id="profil" maxlength="20000"></textarea><button id="simpan">Simpan CV</button></details>
+<div class="kepala"><h2>Transkrip</h2><button data-t="hapus">Hapus transkrip</button></div>
+<div class="log" id="log" tabindex="0" aria-label="Transkrip"></div>
+</section>
+<section>
+<div class="baris" style="margin-top:0"><button class="utama" data-t="bantu">Bantu aku (B)</button><button data-t="tanya">Beri pertanyaan</button><button data-t="nilai">Nilai latihan</button></div>
+<div id="jawaban" aria-live="polite"></div>
+<p class="kosong" id="petunjuk">Poin jawaban muncul di sini. Nyalakan <b>Suara speaker</b> saat lawan bicara bertanya, atau tekan <b>Beri pertanyaan</b> untuk latihan sendiri.</p>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s), nama={speaker:'Pewawancara',mic:'Kamu',latihan:'Pewawancara (latihan)'};
+const teksMati={speaker:'Mati. Tekan untuk mendengarkan lawan bicara (S)',mic:'Mati. Tekan untuk merekam jawabanmu (M)'};
+let ws, jeda, suara=false, ai=0;
+const status=()=>$('#status').textContent=suara?'Mengubah suara jadi teks…':ai>0?'Menunggu AI…':'Siap';
+const kirim=o=>ws&&ws.readyState===1&&ws.send(JSON.stringify(o));
+const saklar=s=>$(`[data-s=${s}]`);
+function atur(s,on){const b=saklar(s);b.setAttribute('aria-checked',on);b.querySelector('small').textContent=on?'Merekam…':teksMati[s];b.querySelector('meter').value=0}
+function ucapan(peran,teks){const l=$('#log');if(l.querySelector('.kosong'))l.textContent='';const p=document.createElement('p'),b=document.createElement('b');b.textContent=nama[peran];p.append(b,teks);l.append(p);l.scrollTop=l.scrollHeight}
+function kosongkan(){$('#log').innerHTML='<p class="kosong">Belum ada ucapan.</p>'}
+function jawab(m){let a=document.getElementById('j'+m.id);if(!a){a=document.createElement('article');a.id='j'+m.id;a.append(document.createElement('h2'),document.createElement('div'));a.firstChild.textContent=m.judul;$('#jawaban').prepend(a);$('#petunjuk').hidden=true}
+ a.lastChild.textContent=m.teks||'Menyusun poin…'}
+function galat(p){$('#galat').textContent=p;clearTimeout(jeda);if(p)jeda=setTimeout(()=>galat(''),12000)}
+function ucapkan(t){if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t),b=$('#bahasa').value==='en'?'en':'id';u.lang=b==='en'?'en-US':'id-ID';
+ const v=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith(b));if(!v)return galat('Browser ini tidak punya suara untuk bahasa itu, jadi pertanyaannya hanya ditulis. Coba buka di Edge atau Chrome.');u.voice=v;
+ const buka=()=>kirim({t:'bisu',nyala:false});u.onend=u.onerror=()=>setTimeout(buka,600);kirim({t:'bisu',nyala:true});speechSynthesis.cancel();speechSynthesis.speak(u)}
+const terima={
+ awal(m){atur('speaker',m.speaker);atur('mic',m.mic);$('#profil').value=m.profil;$('#cv').open=!m.profil;$('#bahasa').value=m.bahasa;kosongkan();m.transkrip.forEach(x=>ucapan(...x));suara=false;ai=0;status()},
+ sumber(m){atur(m.sumber,m.nyala)},
+ perangkat(m){saklar(m.sumber).querySelector('small').textContent='Merekam dari '+m.nama},
+ level(m){saklar(m.sumber).querySelector('meter').value=Math.sqrt(m.v)},
+ ucapan(m){ucapan(m.peran,m.teks)}, jawab, selesai(){}, ucapkan(m){ucapkan(m.teks)},
+ proses(m){suara=m.nyala;status()},
+ ai(m){ai=Math.max(0,ai+m.n);status()},
+ hapus:kosongkan, galat(m){galat(m.pesan)}, tersimpan(){$('#simpan').textContent='Tersimpan';setTimeout(()=>$('#simpan').textContent='Simpan CV',2000)}
+};
+function sambung(){ws=new WebSocket(`ws://${location.host}/ws`);ws.onmessage=e=>{const m=JSON.parse(e.data);terima[m.t]?.(m)};
+ ws.onclose=()=>{atur('speaker',false);atur('mic',false);$('#status').textContent='Terputus. Jalankan lagi latihan-interview.exe';setTimeout(sambung,2000)}}
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>kirim({t:'sumber',sumber:b.dataset.s,nyala:b.getAttribute('aria-checked')!=='true'}));
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{kirim({t:b.dataset.t});b.disabled=true;setTimeout(()=>b.disabled=false,1200)});
+$('#simpan').onclick=()=>kirim({t:'profil',teks:$('#profil').value});
+$('#bahasa').onchange=e=>kirim({t:'bahasa',bahasa:e.target.value});
+addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||/TEXTAREA|SELECT|INPUT/.test(e.target.tagName))return;
+ const b={s:'[data-s=speaker]',m:'[data-s=mic]',b:'[data-t=bantu]'}[e.key.toLowerCase()];if(b)$(b).click()});
+window.speechSynthesis?.getVoices(); // daftar suara dimuat belakangan, jadi minta dari awal
+sambung();
+</script>
+</html>
